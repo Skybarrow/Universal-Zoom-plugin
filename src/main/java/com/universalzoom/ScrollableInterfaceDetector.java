@@ -1,6 +1,5 @@
 package com.universalzoom;
 
-import java.awt.Point;
 import java.awt.Rectangle;
 import java.util.Collections;
 import java.util.IdentityHashMap;
@@ -9,8 +8,9 @@ import javax.inject.Inject;
 import javax.inject.Singleton;
 
 import net.runelite.api.Client;
+import net.runelite.api.Point;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
-import net.runelite.api.widgets.WidgetID;
 
 @Singleton
 public class ScrollableInterfaceDetector
@@ -28,8 +28,7 @@ public class ScrollableInterfaceDetector
      */
     public void update()
     {
-        net.runelite.api.Point mousePosition =
-                client.getMouseCanvasPosition();
+        Point mousePosition = client.getMouseCanvasPosition();
 
         if (mousePosition == null)
         {
@@ -67,7 +66,7 @@ public class ScrollableInterfaceDetector
      */
     private boolean containsScrollableWidget(
             Widget widget,
-            net.runelite.api.Point mousePosition,
+            Point mousePosition,
             Set<Widget> visited
     )
     {
@@ -81,16 +80,16 @@ public class ScrollableInterfaceDetector
         int groupId = widget.getId() >>> 16;
 
         boolean isChatbox =
-                groupId == WidgetID.CHATBOX_GROUP_ID;
+                groupId == InterfaceID.CHATBOX;
 
         boolean isMinimap =
-                groupId == WidgetID.MINIMAP_GROUP_ID;
+                groupId == InterfaceID.ORBS;
 
         boolean isInventory =
-                groupId == WidgetID.INVENTORY_GROUP_ID;
+                groupId == InterfaceID.INVENTORY;
 
         boolean isWorldMap =
-                groupId == WidgetID.WORLD_MAP_GROUP_ID;
+                groupId == InterfaceID.WORLDMAP;
 
         Rectangle bounds = widget.getBounds();
 
@@ -104,16 +103,14 @@ public class ScrollableInterfaceDetector
                 );
 
         // WORLD MAP:
-        // Always restore normal RuneLite scrolling
-        // anywhere over the full world map interface.
+        // Always restore normal RuneLite scrolling.
         if (isWorldMap && mouseOverWidget)
         {
             return true;
         }
 
         // CHATBOX:
-        // Allow normal scrolling when Universal Zoom
-        // is disabled over the chatbox.
+        // Respect the user's configuration.
         if (isChatbox)
         {
             if (!config.universalZoomOverChatbox()
@@ -124,8 +121,7 @@ public class ScrollableInterfaceDetector
         }
 
         // MINIMAP:
-        // Allow normal scrolling when Universal Zoom
-        // is disabled over the minimap.
+        // Respect the user's configuration.
         if (isMinimap)
         {
             if (!config.universalZoomOverMinimap()
@@ -136,14 +132,14 @@ public class ScrollableInterfaceDetector
         }
 
         // INVENTORY:
-        // Inventory always retains Universal Zoom behavior.
+        // Always retain Universal Zoom behavior.
         if (!isChatbox
                 && !isMinimap
                 && !isInventory
                 && !isWorldMap)
         {
-            // Preserve normal scrolling over other temporary
-            // scrollable interfaces.
+            // Preserve normal scrolling over other
+            // temporary scrollable interfaces.
             if (config.normalScrollingOverInterfaces()
                     && mouseOverWidget
                     && widget.getScrollHeight() > widget.getHeight())
