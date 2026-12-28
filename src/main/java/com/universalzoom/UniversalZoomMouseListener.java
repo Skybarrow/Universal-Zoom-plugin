@@ -31,15 +31,14 @@ public class UniversalZoomMouseListener implements MouseWheelListener
     @Override
     public MouseWheelEvent mouseWheelMoved(MouseWheelEvent event)
     {
-        // The modifier key always takes priority.
-        if (keyListener.isNormalScrolling())
+        // Universal Zoom is only available over supported interfaces.
+        if (!scrollableInterfaceDetector.isMouseOverZoomTarget())
         {
             return event;
         }
 
-        // Restore normal scrolling over temporary scrollable interfaces.
-        if (config.normalScrollingOverInterfaces()
-                && scrollableInterfaceDetector.isMouseOverScrollableInterface())
+        // The modifier restores normal scrolling over supported interfaces.
+        if (keyListener.isNormalScrolling())
         {
             return event;
         }

@@ -1,3 +1,4 @@
+
 package com.universalzoom;
 
 import net.runelite.client.config.Config;
@@ -18,13 +19,13 @@ public interface UniversalZoomConfig extends Config
 	)
 	default int zoomIncrement()
 	{
-		return 25;
+		return 50;
 	}
 
 	@ConfigItem(
 			keyName = "modifierKey",
 			name = "Modifier key",
-			description = "Key used to temporarily restore normal scrolling",
+			description = "Key used to temporarily restore normal scrolling over supported interfaces",
 			position = 1
 	)
 	default Keybind modifierKey()
@@ -44,21 +45,10 @@ public interface UniversalZoomConfig extends Config
 	}
 
 	@ConfigItem(
-			keyName = "normalScrollingOverInterfaces",
-			name = "Normal scrolling over interfaces",
-			description = "Automatically use normal scrolling over temporary scrollable interfaces (bank, skill guides, quest list, world map, etc.). Recommended to keep enabled",
-			position = 3
-	)
-	default boolean normalScrollingOverInterfaces()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 			keyName = "universalZoomOverChatbox",
 			name = "Universal Zoom over chatbox",
 			description = "Use Universal Zoom when the mouse is over the chatbox. Disable to restore normal RuneLite scrolling.",
-			position = 4
+			position = 3
 	)
 	default boolean universalZoomOverChatbox()
 	{
@@ -69,7 +59,7 @@ public interface UniversalZoomConfig extends Config
 			keyName = "universalZoomOverMinimap",
 			name = "Universal Zoom over minimap",
 			description = "Use Universal Zoom when the mouse is over the minimap. Disable to restore normal RuneLite scrolling.",
-			position = 5
+			position = 4
 	)
 	default boolean universalZoomOverMinimap()
 	{
