@@ -1,3 +1,4 @@
+
 package com.universalzoom;
 
 import com.google.inject.Provides;
@@ -14,7 +15,7 @@ import net.runelite.client.plugins.PluginDescriptor;
 @PluginDescriptor(
 		name = "Universal Zoom",
 		description = "Preserves scroll-wheel camera zoom functionality when the mouse cursor is hovering over permanent UI elements (inventory pane, chatbox, minimap)",
-		tags = {"camera", "zoom", "mouse", "scroll"}
+		tags = {"camera", "zoom", "mouse", "scroll","universal"}
 )
 public class UniversalZoomPlugin extends Plugin
 {
@@ -32,9 +33,6 @@ public class UniversalZoomPlugin extends Plugin
 
 	@Inject
 	private ScrollableInterfaceDetector scrollableInterfaceDetector;
-
-	@Inject
-	private UniversalZoomConfig config;
 
 	@Provides
 	UniversalZoomConfig provideConfig(ConfigManager configManager)
@@ -72,8 +70,6 @@ public class UniversalZoomPlugin extends Plugin
 	@Subscribe
 	public void onClientTick(ClientTick event)
 	{
-		// Always update so the chatbox and minimap settings
-		// work independently of temporary interface detection.
 		scrollableInterfaceDetector.update();
 	}
 }

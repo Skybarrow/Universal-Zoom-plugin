@@ -1,9 +1,7 @@
+
 package com.universalzoom;
 
 import java.awt.Rectangle;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Set;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -21,10 +19,24 @@ public class ScrollableInterfaceDetector
     @Inject
     private UniversalZoomConfig config;
 
-    private volatile boolean mouseOverScrollableInterface;
+    private volatile boolean mouseOverZoomTarget;
+
+    // The six permanent side-panel panes supported by Universal Zoom.
+    private static final int[] ZOOM_PANE_GROUP_IDS =
+            {
+                    InterfaceID.INVENTORY,
+                    InterfaceID.COMBAT_INTERFACE,
+                    InterfaceID.STATS,
+                    InterfaceID.WORNITEMS,
+                    InterfaceID.PRAYERBOOK,
+                    InterfaceID.MAGIC_SPELLBOOK
+            };
 
     /**
      * Updates the detector once per client tick.
+     * Only the six designated side-panel panes, and optionally
+     * the chatbox and minimap, are eligible for Universal Zoom.
+     * No recursive widget-tree traversal is performed.
      */
     public void update()
     {
@@ -32,187 +44,82 @@ public class ScrollableInterfaceDetector
 
         if (mousePosition == null)
         {
-            mouseOverScrollableInterface = false;
+            mouseOverZoomTarget = false;
             return;
         }
 
-        Widget[] roots = client.getWidgetRoots();
-
-        if (roots == null)
+        // The world map always retains normal RuneLite scrolling.
+        if (isMouseOverGroup(InterfaceID.WORLDMAP, mousePosition))
         {
-            mouseOverScrollableInterface = false;
+            mouseOverZoomTarget = false;
             return;
         }
 
-        Set<Widget> visited = Collections.newSetFromMap(
-                new IdentityHashMap<Widget, Boolean>()
-        );
-
-        for (Widget root : roots)
+        // Check the six permanent side-panel panes.
+        for (int groupId : ZOOM_PANE_GROUP_IDS)
         {
-            if (containsScrollableWidget(root, mousePosition, visited))
+            if (isMouseOverGroup(groupId, mousePosition))
             {
-                mouseOverScrollableInterface = true;
+                mouseOverZoomTarget = true;
                 return;
             }
         }
 
-        mouseOverScrollableInterface = false;
+        // Chatbox behavior remains controlled by its checkbox.
+        if (config.universalZoomOverChatbox()
+                && isMouseOverGroup(InterfaceID.CHATBOX, mousePosition))
+        {
+            mouseOverZoomTarget = true;
+            return;
+        }
+
+        // Minimap behavior remains controlled by its checkbox.
+        if (config.universalZoomOverMinimap()
+                && isMouseOverGroup(InterfaceID.ORBS, mousePosition))
+        {
+            mouseOverZoomTarget = true;
+            return;
+        }
+
+        // All other areas retain normal RuneLite scrolling.
+        mouseOverZoomTarget = false;
     }
 
     /**
-     * Searches a widget and its descendants for a widget
-     * underneath the mouse that should receive normal scrolling.
+     * Checks the bounds of a single interface root without
+     * traversing its children.
      */
-    private boolean containsScrollableWidget(
-            Widget widget,
-            Point mousePosition,
-            Set<Widget> visited
-    )
+    private boolean isMouseOverGroup(int groupId, Point mousePosition)
     {
-        if (widget == null
-                || !visited.add(widget)
-                || widget.isHidden())
+        Widget widget = client.getWidget(groupId, 0);
+
+        if (widget == null || widget.isHidden())
         {
             return false;
         }
 
-        int groupId = widget.getId() >>> 16;
-
-        boolean isChatbox =
-                groupId == InterfaceID.CHATBOX;
-
-        boolean isMinimap =
-                groupId == InterfaceID.ORBS;
-
-        boolean isInventory =
-                groupId == InterfaceID.INVENTORY;
-
-        boolean isWorldMap =
-                groupId == InterfaceID.WORLDMAP;
-
         Rectangle bounds = widget.getBounds();
 
-        boolean mouseOverWidget =
-                bounds != null
-                        && bounds.width > 0
-                        && bounds.height > 0
-                        && bounds.contains(
-                        mousePosition.getX(),
-                        mousePosition.getY()
-                );
-
-        // WORLD MAP:
-        // Always restore normal RuneLite scrolling.
-        if (isWorldMap && mouseOverWidget)
-        {
-            return true;
-        }
-
-        // CHATBOX:
-        // Respect the user's configuration.
-        if (isChatbox)
-        {
-            if (!config.universalZoomOverChatbox()
-                    && mouseOverWidget)
-            {
-                return true;
-            }
-        }
-
-        // MINIMAP:
-        // Respect the user's configuration.
-        if (isMinimap)
-        {
-            if (!config.universalZoomOverMinimap()
-                    && mouseOverWidget)
-            {
-                return true;
-            }
-        }
-
-        // INVENTORY:
-        // Always retain Universal Zoom behavior.
-        if (!isChatbox
-                && !isMinimap
-                && !isInventory
-                && !isWorldMap)
-        {
-            // Preserve normal scrolling over other
-            // temporary scrollable interfaces.
-            if (config.normalScrollingOverInterfaces()
-                    && mouseOverWidget
-                    && widget.getScrollHeight() > widget.getHeight())
-            {
-                return true;
-            }
-        }
-
-        // Search static children.
-        Widget[] staticChildren = widget.getStaticChildren();
-
-        if (staticChildren != null)
-        {
-            for (Widget child : staticChildren)
-            {
-                if (containsScrollableWidget(
-                        child,
-                        mousePosition,
-                        visited))
-                {
-                    return true;
-                }
-            }
-        }
-
-        // Search dynamic children.
-        Widget[] dynamicChildren = widget.getDynamicChildren();
-
-        if (dynamicChildren != null)
-        {
-            for (Widget child : dynamicChildren)
-            {
-                if (containsScrollableWidget(
-                        child,
-                        mousePosition,
-                        visited))
-                {
-                    return true;
-                }
-            }
-        }
-
-        // Search nested descendants.
-        Widget[] nestedChildren = widget.getNestedChildren();
-
-        if (nestedChildren != null)
-        {
-            for (Widget child : nestedChildren)
-            {
-                if (containsScrollableWidget(
-                        child,
-                        mousePosition,
-                        visited))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
+        return bounds != null
+                && bounds.width > 0
+                && bounds.height > 0
+                && bounds.contains(
+                mousePosition.getX(),
+                mousePosition.getY()
+        );
     }
 
     /**
-     * Returns whether the mouse is currently over an interface
-     * that should receive normal RuneLite scrolling.
+     * Returns whether the mouse is over an area where
+     * Universal Zoom is permitted.
      */
-    public boolean isMouseOverScrollableInterface()
+    public boolean isMouseOverZoomTarget()
     {
-        return mouseOverScrollableInterface;
+        return mouseOverZoomTarget;
     }
 
     public void reset()
     {
-        mouseOverScrollableInterface = false;
+        mouseOverZoomTarget = false;
     }
 }
