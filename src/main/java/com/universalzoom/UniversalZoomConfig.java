@@ -47,7 +47,7 @@ public interface UniversalZoomConfig extends Config
 	@ConfigItem(
 			keyName = "universalZoomOverChatbox",
 			name = "Universal Zoom over chatbox",
-			description = "Use Universal Zoom when the mouse is over the chatbox. Disable to restore normal RuneLite scrolling.",
+			description = "Use Universal Zoom when the mouse is over the chatbox. Disable to restore normal RuneLite scrolling without needing to use the modifier key.",
 			position = 3
 	)
 	default boolean universalZoomOverChatbox()
@@ -58,7 +58,7 @@ public interface UniversalZoomConfig extends Config
 	@ConfigItem(
 			keyName = "universalZoomOverMinimap",
 			name = "Universal Zoom over minimap",
-			description = "Use Universal Zoom when the mouse is over the minimap. Disable to restore normal RuneLite scrolling.",
+			description = "Use Universal Zoom when the mouse is over the minimap. Disable to restore normal RuneLite scrolling without needing to use the modifier key.",
 			position = 4
 	)
 	default boolean universalZoomOverMinimap()
