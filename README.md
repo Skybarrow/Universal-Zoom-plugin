@@ -8,7 +8,7 @@ Configurable zoom increment: Adjust how much the camera zooms with each mouse-wh
 
 Configurable modifier key: Temporarily restore normal scrolling anywhere on the screen using a configurable keyboard modifier (used to scroll chatbox and zoom minimap).
 
-Options for Chatbox and Minimap: Determine if the plugin 
+Options for Chatbox and Minimap: Option to disable the plugin effect for the chatbox and minimap if you would prefer the default behavior without needing to use the modifier key.
 
 Camera plugin compatibility: Works alongside RuneLite's Camera plugin and respects its expanded camera zoom limits.
 
